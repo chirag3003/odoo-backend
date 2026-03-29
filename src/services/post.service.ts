@@ -1,5 +1,5 @@
 import { db } from "../db/connection.ts";
-import { posts } from "../db/schema.ts";
+import { posts } from "../db/schema/index.ts";
 import { ApiError } from "../lib/api-error.ts";
 import type { CreatePostInput, UpdatePostInput } from "../schemas/post.schema.ts";
 import { eq, desc, sql } from "drizzle-orm";

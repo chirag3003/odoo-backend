@@ -1,5 +1,5 @@
 import { db } from "../db/connection.ts";
-import { users } from "../db/schema.ts";
+import { users } from "../db/schema/index.ts";
 import { ApiError } from "../lib/api-error.ts";
 import type { CreateUserInput, UpdateUserInput } from "../schemas/user.schema.ts";
 import { eq, desc, sql } from "drizzle-orm";

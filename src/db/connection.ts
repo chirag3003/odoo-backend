@@ -1,7 +1,7 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { env } from "../config/env.ts";
-import * as schema from "./schema.ts";
+import * as schema from "./schema/index.ts";
 
 // Set config for postgres.js
 export const sql = postgres(env.DATABASE_URL, { max: 10 });
