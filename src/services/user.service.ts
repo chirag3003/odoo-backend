@@ -4,6 +4,7 @@ import { ApiError } from "../lib/api-error.ts";
 import type { CreateUserInput, UpdateUserInput } from "../schemas/user.schema.ts";
 import { eq, desc, sql, and } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
+import { transporter } from "../lib/nodemailer.ts";
 
 export class UserService {
   /**
@@ -32,6 +33,14 @@ export class UserService {
           managerId: users.managerId,
           createdAt: users.createdAt,
         });
+
+      // Send welcome email with password
+      await transporter.sendMail({
+        from: process.env.GMAIL_USERNAME,
+        to: data.email,
+        subject: "Welcome! Your account has been created",
+        text: `Hello ${data.name},\n\nYour account has been created. Your temporary password is: ${data.password}\n\nPlease log in and change it as soon as possible.`,
+      });
 
       return user;
     } catch (error: any) {
@@ -152,5 +161,13 @@ export class UserService {
     if (!user) {
       throw ApiError.notFound("User not found");
     }
+
+    // Send email with new password
+    await transporter.sendMail({
+      from: process.env.GMAIL_USERNAME,
+      to: user.email,
+      subject: "Your password has been reset",
+      text: `Hello ${user.name},\n\nYour password has been reset by an administrator. Your new temporary password is: ${newPasswordRaw}\n\nPlease log in and change it as soon as possible.`,
+    });
   }
 }
