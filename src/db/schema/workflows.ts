@@ -51,6 +51,7 @@ export const approvalRules = pgTable("approval_rules", {
   ruleType: ruleTypeEnum("rule_type").notNull(),
   threshold: decimal("threshold", { precision: 5, scale: 2 }),
   targetRoleId: uuid("target_role_id").references(() => roles.id),
+  approverIds: uuid("approver_ids").array(), // For specific users
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

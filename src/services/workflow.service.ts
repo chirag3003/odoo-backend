@@ -31,14 +31,17 @@ export class WorkflowService {
         .returning();
 
       // Create rules for this step
-      await db.insert(approvalRules).values(
-        stepData.rules.map((rule) => ({
-          stepId: step!.id,
-          ruleType: rule.ruleType,
-          threshold: rule.threshold || null,
-          targetRoleId: rule.targetRoleId || null,
-        })),
-      );
+      if (stepData.rules && stepData.rules.length > 0) {
+        await db.insert(approvalRules).values(
+          stepData.rules.map((rule) => ({
+            stepId: step!.id,
+            ruleType: rule.ruleType,
+            threshold: rule.threshold || null,
+            targetRoleId: rule.targetRoleId || null,
+            approverIds: rule.approverIds || null,
+          })),
+        );
+      }
     }
 
     // Return the full workflow with steps + rules

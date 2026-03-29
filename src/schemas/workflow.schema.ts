@@ -4,6 +4,7 @@ const approvalRuleSchema = z.object({
   ruleType: z.enum(["percentage", "specific", "hybrid"]),
   threshold: z.string().or(z.number()).transform(String).optional(),
   targetRoleId: z.string().uuid().optional(),
+  approverIds: z.array(z.string().uuid()).optional(),
 });
 
 const approvalStepSchema = z.object({

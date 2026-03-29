@@ -1,14 +1,15 @@
 import { db } from "../db/connection.ts";
-import { expenses, expenseLineItems, expenseLogs, users } from "../db/schema/index.ts";
+import { expenses, expenseLineItems, expenseLogs, users, expenseApprovals, approvalSteps } from "../db/schema/index.ts";
 import { ApiError } from "../lib/api-error.ts";
 import type { CreateExpenseInput } from "../schemas/expense.schema.ts";
-import { eq, desc, sql, and, count, sum } from "drizzle-orm";
+import { eq, desc, sql, and } from "drizzle-orm";
+import { WorkflowEngineService } from "./workflow-engine.service.ts";
 
 export class ExpenseService {
   /**
    * Submit a new expense (Employee).
    * Creates the expense, any line items, and an audit log entry.
-   * Sets currentStep to "pending_approval".
+   * Sets currentStep to "pending_approval" and initiates workflow.
    */
   static async create(userId: string, data: CreateExpenseInput) {
     const [expense] = await db
@@ -45,6 +46,11 @@ export class ExpenseService {
       comment: "Expense submitted for approval",
     });
 
+    const [user] = await db.select().from(users).where(eq(users.id, userId));
+    if (user?.companyId) {
+      await WorkflowEngineService.assignWorkflow(expense!.id, user.companyId, userId);
+    }
+
     return expense;
   }
 
@@ -61,8 +67,18 @@ export class ExpenseService {
     const total = countResult?.count || 0;
 
     const items = await db
-      .select()
+      .select({
+        id: expenses.id,
+        amount: expenses.amount,
+        currency: expenses.currency,
+        merchant: expenses.merchant,
+        description: expenses.description,
+        currentStep: expenses.currentStep,
+        createdAt: expenses.createdAt,
+        currentStepSequence: approvalSteps.sequenceOrder
+      })
       .from(expenses)
+      .leftJoin(approvalSteps, eq(expenses.currentStepId, approvalSteps.id))
       .where(eq(expenses.userId, userId))
       .orderBy(desc(expenses.createdAt))
       .limit(limit)
@@ -102,7 +118,7 @@ export class ExpenseService {
   }
 
   /**
-   * Approve or reject an expense (Manager/Admin action).
+   * Approve or reject an expense (Manager/Admin action) in the workflow engine.
    */
   static async processAction(
     expenseId: string,
@@ -120,13 +136,29 @@ export class ExpenseService {
       throw ApiError.badRequest(`Cannot ${action.toLowerCase()} an expense that is not pending approval`);
     }
 
-    const newStep = action === "APPROVE" ? "approved" : "rejected";
+    // Check if this actor is eligible for the current step
+    const [pendingApproval] = await db
+      .select()
+      .from(expenseApprovals)
+      .where(and(
+        eq(expenseApprovals.expenseId, expenseId),
+        eq(expenseApprovals.stepId, expense.currentStepId!),
+        eq(expenseApprovals.approverId, actorId),
+        eq(expenseApprovals.action, "pending")
+      ));
 
-    const [updated] = await db
-      .update(expenses)
-      .set({ currentStep: newStep, updatedAt: new Date() })
-      .where(eq(expenses.id, expenseId))
-      .returning();
+    if (!pendingApproval) {
+      throw ApiError.forbidden("You are not an eligible approver for this expense's current workflow step");
+    }
+
+    // Record action
+    await db.update(expenseApprovals)
+      .set({ 
+        action: action === "APPROVE" ? "approved" : "rejected",
+        comment: comment || null,
+        actedAt: new Date()
+      })
+      .where(eq(expenseApprovals.id, pendingApproval.id));
 
     // Add audit log
     await db.insert(expenseLogs).values({
@@ -136,6 +168,11 @@ export class ExpenseService {
       comment: comment || null,
     });
 
+    // Let the engine evaluate the step
+    await WorkflowEngineService.evaluateStep(expenseId);
+
+    // Return the updated expense
+    const [updated] = await db.select().from(expenses).where(eq(expenses.id, expenseId));
     return updated;
   }
 
