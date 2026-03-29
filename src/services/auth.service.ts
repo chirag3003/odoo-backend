@@ -88,6 +88,7 @@ export class AuthService {
         password: users.password,
         roleId: users.roleId,
         roleName: roles.name,
+        createdAt: users.createdAt
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
@@ -114,6 +115,8 @@ export class AuthService {
         name: user.name,
         email: user.email,
         roleName: user.roleName,
+        roleId: user.roleId,
+        createdAt: user.createdAt,
       },
       token,
     };
