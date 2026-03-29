@@ -37,8 +37,8 @@ export class AuthService {
       .returning();
 
     await db.insert(roles).values([
-      { companyId, name: "MANAGER" },
-      { companyId, name: "EMPLOYEE" },
+      { companyId, name: "MANAGER", isProtected: true },
+      { companyId, name: "EMPLOYEE", isProtected: true },
     ]);
 
     // 3. Create the user with ADMIN role
