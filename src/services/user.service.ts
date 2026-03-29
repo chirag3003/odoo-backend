@@ -61,6 +61,7 @@ export class UserService {
         id: users.id,
         name: users.name,
         email: users.email,
+        companyId: users.companyId,
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
@@ -89,12 +90,13 @@ export class UserService {
    */
   static async getById(companyId: string, userId: string) {
     const managers = alias(users, "managers");
-    
+
     const [user] = await db
       .select({
         id: users.id,
         name: users.name,
         email: users.email,
+        companyId: users.companyId,
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
