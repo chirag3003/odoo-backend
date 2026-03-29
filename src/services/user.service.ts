@@ -61,10 +61,12 @@ export class UserService {
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
+        managerName: users.name,
         createdAt: users.createdAt,
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
+      .innerJoin(users, eq(users.managerId, users.id))
       .where(eq(users.companyId, companyId))
       .orderBy(desc(users.createdAt))
       .limit(limit)
@@ -91,10 +93,12 @@ export class UserService {
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
+        managerName: users.name,
         createdAt: users.createdAt,
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
+      .innerJoin(users, eq(users.managerId, users.id))
       .where(and(eq(users.id, userId), eq(users.companyId, companyId)));
 
     if (!user) {
