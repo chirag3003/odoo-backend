@@ -18,7 +18,7 @@ export class AuthService {
 
     let companyId: string;
 
-    if (data.companyName) {
+    if (data.companyName && data.countryCode) {
       // Create a new company
       const [company] = await db
         .insert(companies)
@@ -30,7 +30,7 @@ export class AuthService {
         .returning();
       companyId = company!.id;
     } else {
-      throw ApiError.badRequest("Company name is required for registration");
+      throw ApiError.badRequest("Error during company registration");
     }
 
     // Get or create the ADMIN role (first user of a company)

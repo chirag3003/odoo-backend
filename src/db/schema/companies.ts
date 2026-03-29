@@ -6,8 +6,8 @@ import { workflows } from "./workflows";
 export const companies = pgTable("companies", {
   id: uuid("id").primaryKey().defaultRandom(),
   name: varchar("name", { length: 255 }).notNull(),
-  defaultCurrency: varchar("default_currency", { length: 10 }).notNull().default("USD"),
-  countryCode: varchar("country_code", { length: 10 }),
+  defaultCurrency: varchar("default_currency", { length: 10 }).notNull().default("INR"),
+  countryCode: varchar("country_code", { length: 10 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
