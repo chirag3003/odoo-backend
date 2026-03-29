@@ -65,7 +65,7 @@ export class ExpenseController {
     const user = c.get("user") as any;
     const page = Number(c.req.query("page")) || 1;
     const limit = Number(c.req.query("limit")) || 10;
-    const result = await ExpenseService.getPending(user.companyId, page, limit);
+    const result = await ExpenseService.getPending(user.id, page, limit);
     return ApiResponse.success(c, result);
   }
 

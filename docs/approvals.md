@@ -73,3 +73,53 @@ Force an expense to be Approved or Rejected immediately, bypassing the workflow 
   }
 }
 ```
+
+---
+
+## My Pending Approvals
+
+Retrieve all expenses that require the authenticated user to take action on, or expenses that the user has already approved/rejected.
+
+**Endpoint:** `GET /api/approvals/pending`  
+**Access:** Protected (JWT)
+**Query Parameters:**
+- `page` (optional): Default 1
+- `limit` (optional): Default 10
+
+### Response
+```json
+{
+  "success": true,
+  "message": "Success",
+  "data": {
+    "items": [
+      {
+        "id": "uuid",
+        "userId": "uuid",
+        "amount": "150.50",
+        "currency": "USD",
+        "merchant": "Uber",
+        "currentStep": "pending_approval",
+        "myApprovalAction": "pending",
+        "approvalRequestedAt": "2024-03-29T..."
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "limit": 10
+  }
+}
+```
+
+---
+
+## Manager's Team View
+
+Retrieve all expenses submitted by users who directly report to the authenticated manager (where `managerId` matches your user ID), regardless of expense status.
+
+**Endpoint:** `GET /api/approvals/team`  
+**Access:** Protected (MANAGER role)
+**Query Parameters:**
+- `page` (optional): Default 1
+- `limit` (optional): Default 10
+

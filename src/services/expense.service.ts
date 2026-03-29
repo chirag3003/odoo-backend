@@ -211,16 +211,18 @@ export class ExpenseService {
 
   /**
    * Get pending approvals (expenses pending the caller's action).
-   * Returns all pending_approval expenses in the caller's company.
+   * Returns all expenses assigned to the specific user in the current workflow step
+   * or ones they have already actioned.
    */
-  static async getPending(companyId: string, page: number = 1, limit: number = 10) {
+  static async getPending(userId: string, page: number = 1, limit: number = 10) {
     const offset = (page - 1) * limit;
 
     const [countResult] = await db
-      .select({ count: sql<number>`cast(count(*) as int)` })
+      .select({ count: sql<number>`cast(count(distinct ${expenses.id}) as int)` })
       .from(expenses)
       .innerJoin(users, eq(expenses.userId, users.id))
-      .where(and(eq(users.companyId, companyId), eq(expenses.currentStep, "pending_approval")));
+      .innerJoin(expenseApprovals, eq(expenseApprovals.expenseId, expenses.id))
+      .where(eq(expenseApprovals.approverId, userId));
     const total = countResult?.count || 0;
 
     const items = await db
@@ -238,11 +240,14 @@ export class ExpenseService {
         updatedAt: expenses.updatedAt,
         submitterName: users.name,
         submitterEmail: users.email,
+        myApprovalAction: expenseApprovals.action,
+        approvalRequestedAt: expenseApprovals.createdAt,
       })
       .from(expenses)
       .innerJoin(users, eq(expenses.userId, users.id))
-      .where(and(eq(users.companyId, companyId), eq(expenses.currentStep, "pending_approval")))
-      .orderBy(desc(expenses.createdAt))
+      .innerJoin(expenseApprovals, eq(expenseApprovals.expenseId, expenses.id))
+      .where(eq(expenseApprovals.approverId, userId))
+      .orderBy(desc(expenseApprovals.createdAt))
       .limit(limit)
       .offset(offset);
 
