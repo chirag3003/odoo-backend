@@ -33,6 +33,12 @@ export class UserController {
     return ApiResponse.success(c, result);
   }
 
+  static async getMe(c: Context) {
+    const user = c.get("user") as any;
+    const result = await UserService.getById(user.companyId, user.id);
+    return ApiResponse.success(c, result);
+  }
+
   static async update(c: Context) {
     const user = c.get("user") as any;
     const id = c.req.param("id")!;
