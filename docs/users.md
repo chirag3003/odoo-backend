@@ -74,3 +74,28 @@ Retrieve the profile of the currently authenticated user.
   }
 }
 ```
+
+---
+
+## Reassign User Password
+
+Allows an Admin to immediately reassign a new password for a specific user in the company.
+
+**Endpoint:** `PUT /api/users/:id/password`  
+**Access:** Protected (ADMIN only)
+
+### Request Body
+```json
+{
+  "password": "NewStrongPassword123!"
+}
+```
+
+### Response
+```json
+{
+  "success": true,
+  "message": "Password reassigned successfully",
+  "data": null
+}
+```

@@ -52,4 +52,23 @@ export class UserController {
     const updated = await UserService.update(user.companyId, id, parsed.data);
     return ApiResponse.success(c, updated, "User updated successfully");
   }
+
+  static async reassignPassword(c: Context) {
+    const user = c.get("user") as any;
+    const id = c.req.param("id")!;
+    
+    // Import schema dynamically or add to top
+    // actually, let's just parse it directly since we need the schema from imports
+    const { reassignPasswordSchema } = await import("../schemas/user.schema.ts");
+    
+    const body = await c.req.json();
+    const parsed = reassignPasswordSchema.safeParse(body);
+
+    if (!parsed.success) {
+      throw ApiError.badRequest("Validation failed", parsed.error.issues);
+    }
+
+    await UserService.reassignPassword(user.companyId, id, parsed.data.password);
+    return ApiResponse.success(c, null, "Password reassigned successfully");
+  }
 }

@@ -25,5 +25,12 @@ export const updateUserSchema = z.object({
   managerId: z.string().uuid().optional().nullable(),
 });
 
+export const reassignPasswordSchema = z.object({
+  password: z
+    .string({ error: "Password is required" })
+    .min(6, "Password must be at least 6 characters"),
+});
+
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
+export type ReassignPasswordInput = z.infer<typeof reassignPasswordSchema>;

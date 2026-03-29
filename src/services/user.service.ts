@@ -136,4 +136,21 @@ export class UserService {
       throw error;
     }
   }
+
+  /**
+   * Reassign a user's password (Admin only).
+   */
+  static async reassignPassword(companyId: string, userId: string, newPasswordRaw: string) {
+    const hashedPassword = await Bun.password.hash(newPasswordRaw, { algorithm: "bcrypt" });
+    
+    const [user] = await db
+      .update(users)
+      .set({ password: hashedPassword, updatedAt: new Date() })
+      .where(and(eq(users.id, userId), eq(users.companyId, companyId)))
+      .returning();
+
+    if (!user) {
+      throw ApiError.notFound("User not found");
+    }
+  }
 }

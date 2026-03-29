@@ -12,5 +12,6 @@ userRoutes.get("/me", UserController.getMe);
 userRoutes.get("/:id", requireRole("ADMIN", "MANAGER"), UserController.getById);
 userRoutes.post("/", requireRole("ADMIN"), UserController.create);
 userRoutes.put("/:id", requireRole("ADMIN"), UserController.update);
+userRoutes.put("/:id/password", requireRole("ADMIN"), UserController.reassignPassword);
 
 export { userRoutes };
