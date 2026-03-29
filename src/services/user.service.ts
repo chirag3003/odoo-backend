@@ -3,6 +3,7 @@ import { users, roles } from "../db/schema/index.ts";
 import { ApiError } from "../lib/api-error.ts";
 import type { CreateUserInput, UpdateUserInput } from "../schemas/user.schema.ts";
 import { eq, desc, sql, and } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 
 export class UserService {
   /**
@@ -53,6 +54,8 @@ export class UserService {
       .where(eq(users.companyId, companyId));
     const total = countResult?.count || 0;
 
+    const managers = alias(users, "managers");
+
     const items = await db
       .select({
         id: users.id,
@@ -61,12 +64,12 @@ export class UserService {
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
-        managerName: users.name,
+        managerName: managers.name,
         createdAt: users.createdAt,
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
-      .innerJoin(users, eq(users.managerId, users.id))
+      .leftJoin(managers, eq(users.managerId, managers.id))
       .where(eq(users.companyId, companyId))
       .orderBy(desc(users.createdAt))
       .limit(limit)
@@ -85,6 +88,8 @@ export class UserService {
    * Get user by ID (scoped to company).
    */
   static async getById(companyId: string, userId: string) {
+    const managers = alias(users, "managers");
+    
     const [user] = await db
       .select({
         id: users.id,
@@ -93,12 +98,12 @@ export class UserService {
         roleId: users.roleId,
         roleName: roles.name,
         managerId: users.managerId,
-        managerName: users.name,
+        managerName: managers.name,
         createdAt: users.createdAt,
       })
       .from(users)
       .innerJoin(roles, eq(users.roleId, roles.id))
-      .innerJoin(users, eq(users.managerId, users.id))
+      .leftJoin(managers, eq(users.managerId, managers.id))
       .where(and(eq(users.id, userId), eq(users.companyId, companyId)));
 
     if (!user) {
