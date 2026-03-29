@@ -2,7 +2,7 @@ import { z } from "zod";
 
 const envSchema = z.object({
   PORT: z.coerce.number().default(3000),
-  MONGODB_URI: z.string().url("MONGODB_URI must be a valid connection string"),
+  DATABASE_URL: z.string().url("DATABASE_URL must be a valid connection string"),
   NODE_ENV: z.enum(["development", "production", "test"]).default("development"),
 });
 

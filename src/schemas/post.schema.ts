@@ -9,9 +9,9 @@ export const createPostSchema = z.object({
   content: z
     .string({ error: "Content is required" })
     .min(1, "Content cannot be empty"),
-  author: z
-    .string({ error: "Author is required" })
-    .regex(/^[a-f\d]{24}$/i, "Invalid author ID"),
+  authorId: z
+    .string({ error: "Author ID is required" })
+    .uuid("Invalid author ID"),
 });
 
 export const updatePostSchema = z.object({

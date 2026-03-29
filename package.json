@@ -8,16 +8,18 @@
     "start": "bun run index.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "drizzle-kit": "^0.31.10"
   },
   "peerDependencies": {
     "typescript": "^5"
   },
   "dependencies": {
     "axios": "^1.13.6",
+    "drizzle-orm": "^0.45.2",
     "hono": "^4.12.9",
     "http-status-codes": "^2.3.0",
-    "mongoose": "^9.3.1",
+    "postgres": "^3.4.8",
     "zod": "^4.3.6"
   }
 }
