@@ -147,6 +147,18 @@
           }
         },
         {
+          "name": "Get Current User Profile",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/users/me",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "me"]
+            },
+            "description": "Get the current authenticated user's profile. Access: Authenticated."
+          }
+        },
+        {
           "name": "Get User by ID",
           "request": {
             "method": "GET",
@@ -200,6 +212,79 @@
               "path": ["users", "{{userId}}"]
             },
             "description": "Update user details. Access: ADMIN only."
+          }
+        },
+        {
+          "name": "Reassign User Password",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"password\": \"NewStrongPassword123!\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/users/{{userId}}/password",
+              "host": ["{{baseUrl}}"],
+              "path": ["users", "{{userId}}", "password"]
+            },
+            "description": "Reassign password for a specific user. Access: ADMIN only."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Roles",
+      "item": [
+        {
+          "name": "List Roles",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            },
+            "description": "List all roles in the company. Access: Authenticated."
+          }
+        },
+        {
+          "name": "Create Custom Role",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"CFO\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/roles",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles"]
+            },
+            "description": "Create a new custom role. Access: ADMIN only."
+          }
+        },
+        {
+          "name": "Delete Role",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{baseUrl}}/roles/{{roleId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["roles", "{{roleId}}"]
+            },
+            "description": "Delete a custom role. Protected roles cannot be deleted. Access: ADMIN only."
           }
         }
       ]
@@ -272,7 +357,7 @@
           }
         },
         {
-          "name": "OCR Parse Receipt (Mock)",
+          "name": "OCR Parse Receipt",
           "request": {
             "method": "POST",
             "header": [
@@ -290,7 +375,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["expenses", "ocr"]
             },
-            "description": "Process a receipt via OCR (mock). Returns extracted merchant, amount, and line items. Access: Authenticated."
+            "description": "Process a receipt via OCR (tesseract.js). Returns extracted amount. Access: Authenticated."
           }
         },
         {
@@ -360,7 +445,7 @@
                 { "key": "limit", "value": "10" }
               ]
             },
-            "description": "Get all expenses currently awaiting the caller's action. Access: ADMIN, MANAGER."
+            "description": "Get all expenses currently awaiting the caller's action or previously actioned. Access: ADMIN, MANAGER."
           }
         },
         {
