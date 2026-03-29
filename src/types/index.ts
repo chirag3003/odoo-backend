@@ -16,3 +16,16 @@ export interface PaginatedResult<T> {
   limit: number;
   totalPages: number;
 }
+
+/**
+ * Authenticated user payload set on Hono context.
+ */
+export interface AuthUser {
+  id: string;
+  companyId: string;
+  name: string;
+  email: string;
+  roleId: string;
+  roleName: string;
+  managerId: string | null;
+}

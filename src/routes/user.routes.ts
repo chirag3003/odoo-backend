@@ -1,12 +1,15 @@
 import { Hono } from "hono";
 import { UserController } from "../controllers/user.controller.ts";
+import { authMiddleware, loadUser, requireRole } from "../middlewares/auth.middleware.ts";
 
 const userRoutes = new Hono();
 
-userRoutes.get("/", UserController.getAll);
-userRoutes.get("/:id", UserController.getById);
-userRoutes.post("/", UserController.create);
-userRoutes.put("/:id", UserController.update);
-userRoutes.delete("/:id", UserController.delete);
+// All user routes require authentication
+userRoutes.use("*", authMiddleware, loadUser);
+
+userRoutes.get("/", requireRole("ADMIN", "MANAGER"), UserController.getAll);
+userRoutes.get("/:id", requireRole("ADMIN", "MANAGER"), UserController.getById);
+userRoutes.post("/", requireRole("ADMIN"), UserController.create);
+userRoutes.put("/:id", requireRole("ADMIN"), UserController.update);
 
 export { userRoutes };

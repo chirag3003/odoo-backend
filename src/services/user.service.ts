@@ -1,31 +1,74 @@
 import { db } from "../db/connection.ts";
-import { users } from "../db/schema/index.ts";
+import { users, roles } from "../db/schema/index.ts";
 import { ApiError } from "../lib/api-error.ts";
 import type { CreateUserInput, UpdateUserInput } from "../schemas/user.schema.ts";
-import { eq, desc, sql } from "drizzle-orm";
-import postgres from "postgres";
+import { eq, desc, sql, and } from "drizzle-orm";
 
 export class UserService {
-  static async create(data: CreateUserInput) {
+  /**
+   * Create a new user within a company (Admin only).
+   */
+  static async create(companyId: string, data: CreateUserInput) {
+    const hashedPassword = await Bun.password.hash(data.password, { algorithm: "bcrypt" });
+
     try {
-      const [user] = await db.insert(users).values(data).returning();
+      const [user] = await db
+        .insert(users)
+        .values({
+          companyId,
+          name: data.name,
+          email: data.email,
+          password: hashedPassword,
+          roleId: data.roleId,
+          managerId: data.managerId || null,
+        })
+        .returning({
+          id: users.id,
+          companyId: users.companyId,
+          name: users.name,
+          email: users.email,
+          roleId: users.roleId,
+          managerId: users.managerId,
+          createdAt: users.createdAt,
+        });
+
       return user;
-    } catch (error) {
-      if (error instanceof postgres.PostgresError && error.code === "23505") {
+    } catch (error: any) {
+      if (error?.code === "23505") {
         throw ApiError.conflict("A user with this email already exists");
       }
       throw error;
     }
   }
 
-  static async getAll(page: number = 1, limit: number = 10) {
+  /**
+   * List all users within the caller's company.
+   */
+  static async getAll(companyId: string, page: number = 1, limit: number = 10) {
     const offset = (page - 1) * limit;
-    
-    // Get total count
-    const [countResult] = await db.select({ count: sql<number>`cast(count(*) as int)` }).from(users);
+
+    const [countResult] = await db
+      .select({ count: sql<number>`cast(count(*) as int)` })
+      .from(users)
+      .where(eq(users.companyId, companyId));
     const total = countResult?.count || 0;
 
-    const items = await db.select().from(users).orderBy(desc(users.createdAt)).limit(limit).offset(offset);
+    const items = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        roleId: users.roleId,
+        roleName: roles.name,
+        managerId: users.managerId,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .innerJoin(roles, eq(users.roleId, roles.id))
+      .where(eq(users.companyId, companyId))
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .offset(offset);
 
     return {
       items,
@@ -36,38 +79,50 @@ export class UserService {
     };
   }
 
-  static async getById(id: string) {
-    const [user] = await db.select().from(users).where(eq(users.id, id));
+  /**
+   * Get user by ID (scoped to company).
+   */
+  static async getById(companyId: string, userId: string) {
+    const [user] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        roleId: users.roleId,
+        roleName: roles.name,
+        managerId: users.managerId,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .innerJoin(roles, eq(users.roleId, roles.id))
+      .where(and(eq(users.id, userId), eq(users.companyId, companyId)));
+
     if (!user) {
       throw ApiError.notFound("User not found");
     }
     return user;
   }
 
-  static async update(id: string, data: UpdateUserInput) {
+  /**
+   * Update a user (Admin only).
+   */
+  static async update(companyId: string, userId: string, data: UpdateUserInput) {
     try {
-      const [user] = await db.update(users)
+      const [user] = await db
+        .update(users)
         .set({ ...data, updatedAt: new Date() })
-        .where(eq(users.id, id))
+        .where(and(eq(users.id, userId), eq(users.companyId, companyId)))
         .returning();
-        
+
       if (!user) {
         throw ApiError.notFound("User not found");
       }
       return user;
-    } catch (error) {
-      if (error instanceof postgres.PostgresError && error.code === "23505") {
+    } catch (error: any) {
+      if (error?.code === "23505") {
         throw ApiError.conflict("A user with this email already exists");
       }
       throw error;
     }
-  }
-
-  static async delete(id: string) {
-    const [user] = await db.delete(users).where(eq(users.id, id)).returning();
-    if (!user) {
-      throw ApiError.notFound("User not found");
-    }
-    return user;
   }
 }

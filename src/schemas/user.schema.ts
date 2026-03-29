@@ -14,25 +14,15 @@ export const createUserSchema = z.object({
   password: z
     .string({ error: "Password is required" })
     .min(6, "Password must be at least 6 characters"),
+  roleId: z.string().uuid("Invalid role ID"),
+  managerId: z.string().uuid("Invalid manager ID").optional().nullable(),
 });
 
 export const updateUserSchema = z.object({
-  name: z
-    .string()
-    .min(1, "Name cannot be empty")
-    .max(100, "Name cannot exceed 100 characters")
-    .trim()
-    .optional(),
-  email: z
-    .string()
-    .email("Invalid email address")
-    .toLowerCase()
-    .trim()
-    .optional(),
-  password: z
-    .string()
-    .min(6, "Password must be at least 6 characters")
-    .optional(),
+  name: z.string().min(1).max(100).trim().optional(),
+  email: z.string().email().toLowerCase().trim().optional(),
+  roleId: z.string().uuid().optional(),
+  managerId: z.string().uuid().optional().nullable(),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;

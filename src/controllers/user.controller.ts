@@ -6,6 +6,7 @@ import { ApiError } from "../lib/api-error.ts";
 
 export class UserController {
   static async create(c: Context) {
+    const user = c.get("user") as any;
     const body = await c.req.json();
     const parsed = createUserSchema.safeParse(body);
 
@@ -13,24 +14,27 @@ export class UserController {
       throw ApiError.badRequest("Validation failed", parsed.error.issues);
     }
 
-    const user = await UserService.create(parsed.data);
-    return ApiResponse.created(c, user);
+    const created = await UserService.create(user.companyId, parsed.data);
+    return ApiResponse.created(c, created, "User created successfully");
   }
 
   static async getAll(c: Context) {
+    const user = c.get("user") as any;
     const page = Number(c.req.query("page")) || 1;
     const limit = Number(c.req.query("limit")) || 10;
-    const result = await UserService.getAll(page, limit);
+    const result = await UserService.getAll(user.companyId, page, limit);
     return ApiResponse.success(c, result);
   }
 
   static async getById(c: Context) {
+    const user = c.get("user") as any;
     const id = c.req.param("id")!;
-    const user = await UserService.getById(id);
-    return ApiResponse.success(c, user);
+    const result = await UserService.getById(user.companyId, id);
+    return ApiResponse.success(c, result);
   }
 
   static async update(c: Context) {
+    const user = c.get("user") as any;
     const id = c.req.param("id")!;
     const body = await c.req.json();
     const parsed = updateUserSchema.safeParse(body);
@@ -39,13 +43,7 @@ export class UserController {
       throw ApiError.badRequest("Validation failed", parsed.error.issues);
     }
 
-    const user = await UserService.update(id, parsed.data);
-    return ApiResponse.success(c, user, "User updated successfully");
-  }
-
-  static async delete(c: Context) {
-    const id = c.req.param("id")!;
-    await UserService.delete(id);
-    return ApiResponse.success(c, null, "User deleted successfully");
+    const updated = await UserService.update(user.companyId, id, parsed.data);
+    return ApiResponse.success(c, updated, "User updated successfully");
   }
 }

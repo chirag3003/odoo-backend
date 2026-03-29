@@ -18,34 +18,8 @@ export const errorHandler: ErrorHandler = (err, c) => {
     );
   }
 
-  // Handle Mongoose validation errors
-  if (err.name === "ValidationError") {
-    return c.json(
-      {
-        success: false,
-        message: "Validation failed",
-        data: null,
-        errors: Object.values((err as any).errors).map((e: any) => e.message),
-      },
-      StatusCodes.BAD_REQUEST as any,
-    );
-  }
-
-  // Handle Mongoose cast errors (invalid ObjectId, etc.)
-  if (err.name === "CastError") {
-    return c.json(
-      {
-        success: false,
-        message: "Invalid ID format",
-        data: null,
-        errors: [],
-      },
-      StatusCodes.BAD_REQUEST as any,
-    );
-  }
-
-  // Handle duplicate key errors (MongoDB E11000)
-  if ((err as any).code === 11000) {
+  // Handle Drizzle / PostgreSQL unique constraint violations
+  if ((err as any).code === "23505") {
     return c.json(
       {
         success: false,
@@ -54,6 +28,32 @@ export const errorHandler: ErrorHandler = (err, c) => {
         errors: [],
       },
       StatusCodes.CONFLICT as any,
+    );
+  }
+
+  // Handle Drizzle / PostgreSQL foreign key violations
+  if ((err as any).code === "23503") {
+    return c.json(
+      {
+        success: false,
+        message: "Foreign key constraint violation",
+        data: null,
+        errors: [],
+      },
+      StatusCodes.BAD_REQUEST as any,
+    );
+  }
+
+  // Handle JWT errors from hono/jwt
+  if (err.name === "JwtTokenInvalid" || err.message?.includes("jwt")) {
+    return c.json(
+      {
+        success: false,
+        message: "Invalid or expired token",
+        data: null,
+        errors: [],
+      },
+      StatusCodes.UNAUTHORIZED as any,
     );
   }
 
