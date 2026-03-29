@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { authRoutes } from "./auth.routes.ts";
 import { userRoutes } from "./user.routes.ts";
+import { roleRoutes } from "./role.routes.ts";
 import { expenseRoutes } from "./expense.routes.ts";
 import { approvalRoutes, workflowRoutes } from "./approval.routes.ts";
 import { currencyRoutes } from "./currency.routes.ts";
@@ -20,6 +21,7 @@ routes.route("/auth", authRoutes);
 
 // ── Protected routes ──
 routes.route("/users", userRoutes);
+routes.route("/roles", roleRoutes);
 routes.route("/expenses", expenseRoutes);
 routes.route("/approvals", approvalRoutes);
 routes.route("/workflows", workflowRoutes);

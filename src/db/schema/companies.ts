@@ -2,6 +2,7 @@ import { pgTable, uuid, varchar, timestamp } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { users } from "./users";
 import { workflows } from "./workflows";
+import { roles } from "./roles";
 
 export const companies = pgTable("companies", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -15,4 +16,5 @@ export const companies = pgTable("companies", {
 export const companiesRelations = relations(companies, ({ many }) => ({
   users: many(users),
   workflows: many(workflows),
+  roles: many(roles),
 }));
